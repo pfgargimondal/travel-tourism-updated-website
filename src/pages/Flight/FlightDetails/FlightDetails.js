@@ -75,6 +75,7 @@ export const FlightDetails = () => {
   const infants = state?.infants;
   const cabinClass = state?.cabinClass;
   const fareDetailsData = state?.apiFareDetails;
+  const tripType = state?.tripType;
 
 
   const cabinClassMap = {
@@ -96,6 +97,7 @@ export const FlightDetails = () => {
   const [addBaggageModal, setAddBaggageModal] = useState(false);
 
   const [domesticCategoryId, setDomesticCategoryId] = useState("");
+  const [tripTypeId, setTripTypeId] = useState("");
 
   const [insuranceAges, setInsuranceAges] = useState({
     adults: [],
@@ -224,6 +226,35 @@ export const FlightDetails = () => {
   }, [countryCode]);
 
   useEffect(() => {
+    const fetchAsegoTripType = async () => {
+      try {
+        const response = await http.get("/asego/categories/tripType");
+
+        const tripTypes = response.data.data || [];
+
+        const selectedTripType = tripTypes.find((item) => {
+          if (Number(tripType) === 0) {
+            return item.name === "Single Trip";
+          }
+
+          if (Number(tripType) === 2) {
+            return item.name === "Multi Trip";
+          }
+
+          return false;
+        });
+
+        setTripTypeId(selectedTripType?.id || "");
+
+      } catch (error) {
+        console.error("Trip Type API Error:", error);
+      }
+    };
+
+    fetchAsegoTripType();
+  }, [tripType]);
+
+  useEffect(() => {
     const fetchNationCategory = async () => {
       try {
         const response = await http.get("/asego/categories");
@@ -242,11 +273,10 @@ export const FlightDetails = () => {
     fetchNationCategory();
   }, []);
 
-  console.log(domesticCategoryId, 'domesticCategoryId');
+
 
   useEffect(() => {
     const fetchFlightDetails = async () => {
-      // console.log("fetchFlightDetails called");
       try {
         setLoading(true);
         const [repriceRes, ssrRes] = await Promise.all([
@@ -1673,6 +1703,7 @@ export const FlightDetails = () => {
         duration: [duration],
         age: allAges.map(Number),
         category: domesticCategoryId,
+        tripTypeId:  tripTypeId,
       };
 
       console.log("ASEGO Payload:", payload);

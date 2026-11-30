@@ -1199,6 +1199,7 @@ export const FlightFilter = () => {
       infants,
       cabinClass,
       apiFareDetails,
+      tripType,
     };
 
     sessionStorage.setItem(
