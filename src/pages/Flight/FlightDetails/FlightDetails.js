@@ -633,6 +633,10 @@ export const FlightDetails = () => {
 
   const [billingDetails, setBillingDetails] = useState({
     billingCountryCode: "",
+    billingDistrict: "",
+    billingCity: "",
+    billingPincode: "",
+    billingAddress: "",
     billingMobile: "",
     billingEmail: "",
     billingState: "West Bengal",
@@ -790,6 +794,16 @@ export const FlightDetails = () => {
 
     if (!billingDetails.billingCountryCode) {
       setBillingError("Please select billing country code.");
+      return;
+    }
+
+    if (!billingDetails.billingAddress) {
+      setBillingError("Please enter billing address.");
+      return;
+    }
+
+    if (billingDetails.billingPincode.length < 6) {
+      setBillingError("Please enter a valid billing pincode.");
       return;
     }
 
@@ -3076,8 +3090,16 @@ export const FlightDetails = () => {
     //   throw new Error("PAX_Details is empty");
     // }
 
-
     const payload = {
+      BillingCountry: billingDetails?.billingCountryCode || "",
+      billingDistrict: billingDetails?.billingDistrict || "",
+      billingCity: billingDetails?.billingCity || "",
+      billingPincode: billingDetails?.billingPincode || "",
+      billingAddress: billingDetails?.billingAddress || "",
+      billingMobile: billingDetails?.billingMobile || "",
+      billingEmail: billingDetails?.billingEmail || "",
+      billingState: billingDetails?.billingState || "",
+
       Customer_Mobile:
         firstPassenger?.mobile || "",
 
@@ -5183,8 +5205,74 @@ export const FlightDetails = () => {
                                   ))}
                                 </select>
                               </div>
-
                               <div className="col-md-4">
+                                <label className="form-label">District</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="District"
+                                  value={billingDetails.billingDistrict}
+                                  onChange={(e) => {
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingDistrict: e.target.value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                />
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label">City</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="City"
+                                  value={billingDetails.billingCity}
+                                  onChange={(e) => {
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingCity: e.target.value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                />
+                              </div>
+                              <div className="col-md-6">
+                                <label className="form-label">Pincode</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Pincode"
+                                  maxLength={6}
+                                  value={billingDetails.billingPincode}
+                                  onChange={(e) => {
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingPincode: e.target.value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                />
+                              </div>
+
+                              <div className="col-md-6">
+                                <label className="form-label">Address</label>
+                                <textarea
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Address"
+                                  value={billingDetails.billingAddress}
+                                  onChange={(e) => {
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingAddress: e.target.value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                ></textarea>
+                              </div>
+
+                              <div className="col-md-6">
                                 <label className="form-label">Mobile No</label>
                                 <input
                                   type="text"
@@ -5202,7 +5290,7 @@ export const FlightDetails = () => {
                                 />
                               </div>
 
-                              <div className="col-md-4">
+                              <div className="col-md-6">
                                 <label className="form-label">Email</label>
                                 <input
                                   type="email"
