@@ -2621,7 +2621,7 @@ export const FlightDetails = () => {
   });
 
   const createTicketingPayloadWithPayment = ({bookingReference, paymentResponse, paymentResponseData}) => ({
-
+    User_id:  user?.id,
     BookingReference: bookingReference,
     Search_Key: search_key || "",
     Flight_Key: getFlightKey(),
