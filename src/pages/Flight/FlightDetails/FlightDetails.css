@@ -469,6 +469,7 @@
 .flight-details-wrapper .uidnweuyd .form-check-label{
   font-weight: 500;
   color: var(--light-black-text-color) !important;
+  font-size: 1rem;
 }
 
 .review-box {
@@ -3475,27 +3476,53 @@ p.jomkodokofjdf{
 
 .asego-coverage-item {
   display: flex;
-  justify-content: space-between;
+  height: stretch;
   gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid #edf0f3;
-  font-size: 12px;
   font-weight: 600;
+  border-radius: 8px;
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 36px 0px, rgba(0, 0, 0, 0.06) 0px 0px 0px 1px;
 }
 
-.asego-coverage-item div {
-  display: flex;
-  gap: 7px;
-  align-items: center;
+.asego-coverage-item .idnsnffsfdsf {
+  display: block;
 }
 
 .asego-coverage-item i {
-  color: #1ab184;
+  color: var(--main-green-color);
+  font-size: 1.4rem;
 }
 
-.asego-coverage-item strong {
-  white-space: nowrap;
+.asego-coverage-item:last-child i{
+  transform: translateX(-5px);
+  transition: 0.3s ease-in-out;
+  cursor: pointer;
+}
+
+.asego-coverage-item:last-child{
+  cursor: pointer;
+}
+
+.asego-coverage-item:last-child:hover i{
+  transform: translateX(0);
+  transition: 0.3s ease-in-out;
+}
+
+.idnsnffsfdsf span{
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--blue-secondary-color);
+}
+
+.idnsnffsfdsf p{
+  font-size: 14px;
   font-weight: 600;
+  color: #000 !important;
+}
+
+.dnlkdmsdfsdf p{
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue-secondary-color) !important;
 }
 
 .asego-select-btn {
@@ -3543,4 +3570,66 @@ p.uidnehrer i{
   background: var(--main-golden);
   text-align: center;
   line-height: 2;
+}
+
+.insurance-benefits-modal-backdrop{
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 1;
+  visibility: visible;
+  backdrop-filter: blur(10px);
+  z-index: 99999;
+}
+
+.insurance-benefits-modal-backdrop-hide{
+  opacity: 0;
+  visibility: hidden;
+  z-index: -99999;
+}
+
+.insurance-benefits-modal{
+  opacity: 1;
+  visibility: visible;
+  backdrop-filter: blur(10px);
+  z-index: 99999;
+  width: 400px;
+  max-width: 90%;
+}
+
+.insurance-benefits-modal-hide{
+  opacity: 0;
+  visibility: hidden;
+  z-index: -99999;
+}
+
+.ibm-header{
+  align-items: baseline;
+  border-bottom: 1px solid var(--card-border-color);
+}
+
+.ibm-header h4{
+  font-weight: 600;
+}
+
+.insurance-benefits-modal i.fa-xmark{
+  top: 1rem;
+  right: 1rem;
+  font-size: 1.4rem;
+  color: var(--light-border-color);
+  cursor: pointer;
+}
+
+.ibm-list{
+  max-height: 25rem;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.ibm-list .asego-coverage-item{
+  box-shadow: none;
+  border-bottom: 1px solid var(--card-border-color);
+  border-radius: 0;
+}
+
+.ibm-list .asego-coverage-item:last-child{
+  border-bottom: none;
 }

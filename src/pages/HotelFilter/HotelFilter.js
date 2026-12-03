@@ -2221,11 +2221,6 @@ export const HotelFilter = () => {
                                       <div className="fbvhjd position-relative">
                                         <img src={hotel.image} alt="" />
 
-                                        <button onClick={() => setHotelGalleryModalOpen(prev => !prev)} className="xbzgsczxcrr rounded-pill position-absolute px-2 py-1">
-                                          <i className="fa-regular me-1 fa-images"></i>{" "}
-                                          25 Photos
-                                        </button>
-
                                         {/* <div className="wishlist-icon">
                                           <img
                                             src="https://cdn-icons-png.flaticon.com/512/833/833472.png"

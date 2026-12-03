@@ -26,6 +26,7 @@ export const FlightDetails = () => {
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [buttonExists, setButtonExists] = useState(false);
+  const [insuranceBenefitsModal, setInsuranceBenefitsModal] = useState(false);
   const { flightId } = useParams();
   const location = useLocation();
 
@@ -2717,8 +2718,8 @@ export const FlightDetails = () => {
       // console.log("FULL TICKETING RESPONSE:", ticketResponse?.data);
       // console.log("TICKETING DATA:", ticketResponse?.data?.data);
 
-      // const ticketData = ticketResponse?.data?.data || {};
-      const ticketData = ticketResponse?.data || {};
+      const ticketData = ticketResponse?.data?.data || {};
+      // const ticketData = ticketResponse?.data || {};
       const airlinePNRDetails = ticketData?.AirlinePNRDetails || [];
       const header = ticketData?.Response_Header || {};
 
@@ -2742,7 +2743,7 @@ export const FlightDetails = () => {
         JSON.stringify({
           bookingReference,
           paymentResponse,
-          ticketResponse: ticketResponse?.data,
+          ticketResponse: ticketResponse?.data?.data,
           bookingStatus,
           bookingMessage: errorDesc,
           airlinePNRDetails,
@@ -2754,7 +2755,7 @@ export const FlightDetails = () => {
 
       const common = {
         paymentResponse,
-        ticketResponse: ticketResponse?.data,
+        ticketResponse: ticketResponse?.data?.data,
         airlinePNRDetails,
         bookingStatus,
       };
@@ -4099,7 +4100,7 @@ export const FlightDetails = () => {
                                   {!showInsurancePlans && (
                                     <button
                                       type="button"
-                                      className="btn btn-success"
+                                      className="btn btn-tour"
                                       onClick={fetchAsegoPlans}
                                       disabled={insuranceLoading}
                                     >
@@ -4125,17 +4126,24 @@ export const FlightDetails = () => {
                                         return (
                                           <div
                                             className={`asego-api-plan ${
-                                              selectedInsurancePlan?.id === plan.id ? "active" : ""
+                                              selectedInsurancePlan?.id ===
+                                              plan.id
+                                                ? "active"
+                                                : ""
                                             }`}
                                             key={plan.id || index}
                                           >
-
                                             {/* Insurer */}
                                             <div className="asego-plan-header">
                                               <div>
-                                                <small>Insurance Provider</small>
+                                                <small>
+                                                  Insurance Provider
+                                                </small>
                                                 <h6>{plan.insurerName}</h6>
-                                                <span>{plan.displayName || plan.name}</span>
+                                                <span>
+                                                  {plan.displayName ||
+                                                    plan.name}
+                                                </span>
                                               </div>
 
                                               {plan.asegoRecomended && (
@@ -4148,8 +4156,12 @@ export const FlightDetails = () => {
                                             {/* Price */}
                                             <div className="asego-plan-price">
                                               <div>
-                                                <small>Total Insurance Premium</small>
-                                                <h4>₹ {totalPremium.toFixed(2)}</h4>
+                                                <small>
+                                                  Total Insurance Premium
+                                                </small>
+                                                <h4>
+                                                  ₹ {totalPremium.toFixed(2)}
+                                                </h4>
                                               </div>
 
                                               <div className="text-end">
@@ -4160,49 +4172,85 @@ export const FlightDetails = () => {
 
                                             {/* Age wise premium */}
                                             <div className="asego-age-premium">
-                                              <strong>Traveller Premium Details</strong>
+                                              <strong>
+                                                Traveller Premium Details
+                                              </strong>
 
-                                              {(plan.agePremiums || []).map((item, i) => (
-                                                <div key={i} className="d-flex justify-content-between mt-2">
-                                                  <span>Traveller {i + 1} (Age {item.age})</span>
-                                                  <strong>₹ {Number(item.premium).toFixed(2)}</strong>
-                                                </div>
-                                              ))}
+                                              {(plan.agePremiums || []).map(
+                                                (item, i) => (
+                                                  <div
+                                                    key={i}
+                                                    className="d-flex justify-content-between mt-2"
+                                                  >
+                                                    <span>
+                                                      Traveller {i + 1} (Age{" "}
+                                                      {item.age})
+                                                    </span>
+                                                    <strong>
+                                                      ₹{" "}
+                                                      {Number(
+                                                        item.premium,
+                                                      ).toFixed(2)}
+                                                    </strong>
+                                                  </div>
+                                                ),
+                                              )}
                                             </div>
 
                                             {/* Coverages */}
                                             <div className="asego-coverage-section">
+                                              <strong>
+                                                Insurance Benefits
+                                              </strong>
 
-                                              <strong>Insurance Benefits</strong>
+                                              <div className="asego-coverage-list d-flex align-items-center gap-2 mt-3">
+                                                {(plan.coverages || [])
+                                                  .slice(0, 3)
+                                                  .map((coverage, i) => (
+                                                    <div className="asego-coverage-item p-2" key={i}>
+                                                      <i className="fa-solid fa-circle-check"></i>
 
-                                              {(plan.coverages || []).map((coverage, i) => (
-                                                <div className="asego-coverage-item" key={i}>
+                                                      <div className="idnsnffsfdsf">                    
+                                                        <span>
+                                                          ₹ {Number(coverage.maxAmount || 0).toLocaleString("en-IN")}
+                                                        </span>
 
-                                                  <div>
-                                                    <i className="fa-solid fa-circle-check"></i>
-                                                    <span>{coverage.name}</span>
-                                                  </div>
+                                                        <p className="mb-0">{coverage.name}</p>
+                                                      </div>                                                    
+                                                    </div>
+                                                  ))}
 
-                                                  <strong>
-                                                    ₹ {Number(coverage.maxAmount || 0).toLocaleString("en-IN")}
-                                                  </strong>
-
+                                                <div
+                                                  onClick={() =>
+                                                    setInsuranceBenefitsModal(
+                                                      (prev) => !prev,
+                                                    )
+                                                  }
+                                                  className="asego-coverage-item dnlkdmsdfsdf p-2"
+                                                >
+                                                  <p className="d-flex align-items-center mb-0">
+                                                    View All Benefits{" "}
+                                                    <i className="fa-solid fa-arrow-right-long"></i>
+                                                  </p>
                                                 </div>
-                                              ))}
-
+                                              </div>
                                             </div>
 
                                             {/* Select Plan */}
                                             <button
                                               type="button"
                                               className={`btn asego-select-btn ${
-                                                selectedInsurancePlan?.id === plan.id
+                                                selectedInsurancePlan?.id ===
+                                                plan.id
                                                   ? "selected"
                                                   : ""
                                               }`}
-                                              onClick={() => setSelectedInsurancePlan(plan)}
+                                              onClick={() =>
+                                                setSelectedInsurancePlan(plan)
+                                              }
                                             >
-                                              {selectedInsurancePlan?.id === plan.id
+                                              {selectedInsurancePlan?.id ===
+                                              plan.id
                                                 ? "✓ Selected Plan"
                                                 : "Select This Plan"}
                                             </button>
@@ -4210,10 +4258,10 @@ export const FlightDetails = () => {
                                             {/* Terms */}
                                             {plan.termsAndConditions && (
                                               <p className="asego-terms">
-                                                Terms and Conditions: {plan.termsAndConditions}
+                                                Terms and Conditions:{" "}
+                                                {plan.termsAndConditions}
                                               </p>
                                             )}
-
                                           </div>
                                         );
                                       })}
@@ -5462,7 +5510,9 @@ export const FlightDetails = () => {
                                 return;
                               }
                               handleContinue();
-                              setButtonExists(true);
+                              if (saveBilling) {
+                                setButtonExists(true);
+                              }                              
                             }}
                           >
                             Continue
@@ -8432,6 +8482,34 @@ export const FlightDetails = () => {
             )}             */}
           </div>
           
+        </div>
+      </div>
+
+      <div className={`insurance-benefits-modal-backdrop ${insuranceBenefitsModal ? "" : "insurance-benefits-modal-backdrop-hide"} position-fixed top-0 start-0 w-100 h-100`}></div>
+
+      <div className={`insurance-benefits-modal ${insuranceBenefitsModal ? "" : "insurance-benefits-modal-hide"} bg-white rounded-2 position-fixed top-50 start-50 translate-middle pt-2 pb-4`}>
+        <i onClick={() => setInsuranceBenefitsModal(false)} className="fa-solid position-absolute fa-xmark"></i>
+
+        <div className="ibm-header p-3">
+          <h4 className="mb-0">Trip Secure Benefits</h4>
+        </div>
+
+        <div className="ibm-list d-flex flex-column gap-2 p-3 pt-1">
+          {insurancePlans.map((plan) => (
+            plan.coverages || []).map((coverage, i) => (
+              <div className="asego-coverage-item p-2" key={i}>
+                <i className="fa-solid fa-circle-check"></i>
+
+                <div className="idnsnffsfdsf">                    
+                  <span>
+                    ₹ {Number(coverage.maxAmount || 0).toLocaleString("en-IN")}
+                  </span>
+
+                  <p className="mb-0">{coverage.name}</p>
+                </div>                                                    
+              </div>
+            )
+          ))}          
         </div>
       </div>
     </>
