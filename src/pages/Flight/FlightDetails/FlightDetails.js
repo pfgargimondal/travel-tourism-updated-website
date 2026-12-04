@@ -5327,6 +5327,7 @@ export const FlightDetails = () => {
                                   className="form-control"
                                   placeholder="Mobile No"
                                   value={billingDetails.billingMobile}
+                                  maxLength={10}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, "");
                                     setBillingDetails({
