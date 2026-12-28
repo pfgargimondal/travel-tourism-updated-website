@@ -1906,6 +1906,7 @@ export const FlightDetails = () => {
 
   const infantFare = allfareDetails.find((item) => item.PAX_Type === 2);
 
+
   // Base fare
   const baseFare = allfareDetails.reduce(
     (total, item) => total + Number(item.Basic_Amount || 0),
@@ -1913,10 +1914,31 @@ export const FlightDetails = () => {
   );
 
   // Taxes
+  // eslint-disable-next-line
   const taxesAndSurcharges = allfareDetails.reduce(
     (total, item) => total + Number(item.AirportTax_Amount || 0),
     0,
   );
+
+  const adultBaseFare = Number(adultFare?.Basic_Amount || 0);
+  const childBaseFare = Number(childFare?.Basic_Amount || 0);
+  const infantBaseFare = Number(infantFare?.Basic_Amount || 0);
+
+  const adultTaxAmount = Number(adultFare?.AirportTax_Amount || 0);
+  const childTaxAmount = Number(childFare?.AirportTax_Amount || 0);
+  const infantTaxAmount = Number(infantFare?.AirportTax_Amount || 0);
+
+  const adultTotal = adultBaseFare * adultCount;
+  const childTotal = childBaseFare * childCount;
+  const infantTotal = infantBaseFare * infantCount;
+
+  const totalBaseFare = adultTotal + childTotal + infantTotal;
+
+  const adultTaxTotal = adultTaxAmount * adultCount;
+  const childTaxTotal = childTaxAmount * childCount;
+  const infantTaxTotal = infantTaxAmount * infantCount;
+
+  const taxesAndSurchargesTotal = adultTaxTotal + childTaxTotal + infantTaxTotal;
 
   // Total
   // eslint-disable-next-line
@@ -2294,32 +2316,50 @@ export const FlightDetails = () => {
   // FARE
   // ============================================================
 
+ console.log(allfareDetails, 'allfareDetailsallfareDetails');
+
   let baseFareTotal = 0;
   let taxAmount = 0;
   let otherCharges = 0;
 
+  const passengerCounts = {
+    0: Number(adultCount || 0),  // Adult
+    1: Number(childCount || 0),  // Child
+    2: Number(infantCount || 0), // Infant
+  };
+
   allfareDetails.forEach((fare) => {
-    baseFareTotal += Number(
+    const paxCount = passengerCounts[fare?.PAX_Type] || 0;
+
+    const basicAmount = Number(
       fare?.Basic_Amount ??
       fare?.BasicAmount ??
       fare?.BaseFare ??
-      fare?.Base_Fare ?? 
+      fare?.Base_Fare ??
       0
     );
 
-    taxAmount += Number(
+    const tax = Number(
       fare?.AirportTax_Amount ??
       fare?.TaxAmount ??
       fare?.Taxes ??
       0
     );
 
-    otherCharges += Number(
+    const other = Number(
       fare?.Other_Charges ??
       fare?.OtherCharges ??
       0
     );
+
+    baseFareTotal += basicAmount * paxCount;
+    taxAmount += tax * paxCount;
+    otherCharges += other * paxCount;
   });
+// eslint-disable-next-line
+const totalFare = baseFareTotal + taxAmount + otherCharges;
+
+  console.log(baseFareTotal, 'baseFareTotalbaseFareTotal');
 
   // ============================================================
   // DISCOUNT
@@ -2335,7 +2375,7 @@ export const FlightDetails = () => {
   // TOTAL
   // ============================================================
 
-
+//  const baseFareTotal = adultTotal + childTotal + infantTotal;
   const totallAmountt =
     baseFareTotal +
     taxAmount +
@@ -4400,14 +4440,16 @@ export const FlightDetails = () => {
                                 <tr>
                                   <td>Base Fare</td>
 
-                                  <td>₹ {baseFare.toLocaleString("en-IN")}</td>
+                                  <td>₹ {totalBaseFare.toLocaleString("en-IN")}</td>
                                 </tr>
+
+                                 
 
                                 {/* Adult */}
                                 {adultFare && (
                                   <tr>
                                     <td className="asdfsdfsdf">
-                                      Adult(s) (1 X ₹{" "}
+                                      Adult(s) ({adultCount} X ₹{" "}
                                       {Number(adultFare.Basic_Amount).toLocaleString(
                                         "en-IN",
                                       )}
@@ -4416,7 +4458,7 @@ export const FlightDetails = () => {
 
                                     <td>
                                       ₹{" "}
-                                      {Number(adultFare.Basic_Amount).toLocaleString(
+                                      {Number(adultTotal).toLocaleString(
                                         "en-IN",
                                       )}
                                     </td>
@@ -4427,7 +4469,7 @@ export const FlightDetails = () => {
                                 {childFare && (
                                   <tr>
                                     <td className="asdfsdfsdf">
-                                      Children (1 X ₹{" "}
+                                      Children ({childCount} X ₹{" "}
                                       {Number(childFare.Basic_Amount).toLocaleString(
                                         "en-IN",
                                       )}
@@ -4436,7 +4478,7 @@ export const FlightDetails = () => {
 
                                     <td>
                                       ₹{" "}
-                                      {Number(childFare.Basic_Amount).toLocaleString(
+                                      {Number(childTotal).toLocaleString(
                                         "en-IN",
                                       )}
                                     </td>
@@ -4447,16 +4489,16 @@ export const FlightDetails = () => {
                                 {infantFare && (
                                   <tr>
                                     <td className="asdfsdfsdf">
-                                      Infant (1 X ₹{" "}
+                                      Infant ({infantCount} X ₹{" "}
                                       {Number(infantFare.Basic_Amount).toLocaleString(
                                         "en-IN",
                                       )}
                                       )
                                     </td>
 
-                                    <td style={{ borderBottom: 0 }}>
+                                    <td>
                                       ₹{" "}
-                                      {Number(infantFare.Basic_Amount).toLocaleString(
+                                      {Number(infantTotal).toLocaleString(
                                         "en-IN",
                                       )}
                                     </td>
@@ -4473,7 +4515,7 @@ export const FlightDetails = () => {
                                   </td>
 
                                   <td style={{ borderBottom: 0 }}>
-                                    ₹ {taxesAndSurcharges.toLocaleString("en-IN")}
+                                    ₹ {taxesAndSurchargesTotal.toLocaleString("en-IN")}
                                   </td>
                                 </tr>
 
@@ -5254,6 +5296,56 @@ export const FlightDetails = () => {
                                 </select>
                               </div>
                               <div className="col-md-4">
+                                <label className="form-label">Mobile No</label>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Mobile No"
+                                  value={billingDetails.billingMobile}
+                                  maxLength={10}
+                                  onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, "");
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingMobile: value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                />
+                              </div>
+                              <div className="col-md-4">
+                                <label className="form-label">Email</label>
+                                <input
+                                  type="email"
+                                  className="form-control"
+                                  placeholder="Email"
+                                  value={billingDetails.billingEmail}
+                                  onChange={(e) => {
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingEmail: e.target.value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                />
+                              </div>
+                              <div className="col-md-12">
+                                <label className="form-label">Address</label>
+                                <textarea
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Address"
+                                  value={billingDetails.billingAddress}
+                                  onChange={(e) => {
+                                    setBillingDetails({
+                                      ...billingDetails,
+                                      billingAddress: e.target.value,
+                                    });
+                                    setBillingError("");
+                                  }}
+                                ></textarea>
+                              </div>
+                              <div className="col-md-4">
                                 <label className="form-label">District</label>
                                 <input
                                   type="text"
@@ -5285,7 +5377,7 @@ export const FlightDetails = () => {
                                   }}
                                 />
                               </div>
-                              <div className="col-md-6">
+                              <div className="col-md-4">
                                 <label className="form-label">Pincode</label>
                                 <input
                                   type="text"
@@ -5297,59 +5389,6 @@ export const FlightDetails = () => {
                                     setBillingDetails({
                                       ...billingDetails,
                                       billingPincode: e.target.value,
-                                    });
-                                    setBillingError("");
-                                  }}
-                                />
-                              </div>
-
-                              <div className="col-md-6">
-                                <label className="form-label">Address</label>
-                                <textarea
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Address"
-                                  value={billingDetails.billingAddress}
-                                  onChange={(e) => {
-                                    setBillingDetails({
-                                      ...billingDetails,
-                                      billingAddress: e.target.value,
-                                    });
-                                    setBillingError("");
-                                  }}
-                                ></textarea>
-                              </div>
-
-                              <div className="col-md-6">
-                                <label className="form-label">Mobile No</label>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Mobile No"
-                                  value={billingDetails.billingMobile}
-                                  maxLength={10}
-                                  onChange={(e) => {
-                                    const value = e.target.value.replace(/\D/g, "");
-                                    setBillingDetails({
-                                      ...billingDetails,
-                                      billingMobile: value,
-                                    });
-                                    setBillingError("");
-                                  }}
-                                />
-                              </div>
-
-                              <div className="col-md-6">
-                                <label className="form-label">Email</label>
-                                <input
-                                  type="email"
-                                  className="form-control"
-                                  placeholder="Email"
-                                  value={billingDetails.billingEmail}
-                                  onChange={(e) => {
-                                    setBillingDetails({
-                                      ...billingDetails,
-                                      billingEmail: e.target.value,
                                     });
                                     setBillingError("");
                                   }}
@@ -5500,26 +5539,27 @@ export const FlightDetails = () => {
                           </div>
                         )}
 
-                        {!buttonExists && (
-                        <div className="sdejvfhsikdjl text-end mt-3">
-                          <button
-                            type="button"
-                            className="btn btn-tour rounded-pill px-4"
-                            onClick={() => {
-                              if (!isLoggedIn) {
-                                setLoginRegModal(true);
-                                return;
-                              }
-                              handleContinue();
-                              if (saveBilling) {
-                                setButtonExists(true);
-                              }                              
-                            }}
-                          >
-                            Continue
-                            {/* Continue To Pay */}
-                          </button>
-                        </div>
+                        {!buttonExists && !hasSeat && (
+                          <div className="sdejvfhsikdjl text-end mt-3">
+                            <button
+                              type="button"
+                              className="btn btn-tour rounded-pill px-4"
+                              onClick={() => {
+                                if (!isLoggedIn) {
+                                  setLoginRegModal(true);
+                                  return;
+                                }
+
+                                handleContinue();
+
+                                if (saveBilling) {
+                                  setButtonExists(true);
+                                }
+                              }}
+                            >
+                              Continue
+                            </button>
+                          </div>
                         )}
 
                         {showSeatMealSection &&
@@ -6178,65 +6218,48 @@ export const FlightDetails = () => {
                                 <tr>
                                   <td>Base Fare</td>
 
-                                  <td>₹ {baseFare.toLocaleString("en-IN")}</td>
+                                  <td>₹ {totalBaseFare.toLocaleString("en-IN")}</td>
                                 </tr>
 
                                 {/* Adult */}
-                                {adultFare && (
+                                {adultFare && adultCount > 0 && (
                                   <tr>
                                     <td className="asdfsdfsdf">
-                                      Adult(s) (1 X ₹{" "}
-                                      {Number(adultFare.Basic_Amount).toLocaleString(
-                                        "en-IN",
-                                      )}
-                                      )
+                                      Adult(s) ({adultCount} X ₹{" "}
+                                      {adultBaseFare.toLocaleString("en-IN")})
                                     </td>
 
                                     <td>
-                                      ₹{" "}
-                                      {Number(adultFare.Basic_Amount).toLocaleString(
-                                        "en-IN",
-                                      )}
+                                      ₹ {adultTotal.toLocaleString("en-IN")}
                                     </td>
                                   </tr>
                                 )}
 
                                 {/* Child */}
-                                {childFare && (
+                                {childFare && childCount > 0 && (
                                   <tr>
                                     <td className="asdfsdfsdf">
-                                      Children (1 X ₹{" "}
-                                      {Number(childFare.Basic_Amount).toLocaleString(
-                                        "en-IN",
-                                      )}
-                                      )
+                                      Children ({childCount} X ₹{" "}
+                                      {childBaseFare.toLocaleString("en-IN")})
                                     </td>
 
                                     <td>
-                                      ₹{" "}
-                                      {Number(childFare.Basic_Amount).toLocaleString(
-                                        "en-IN",
-                                      )}
+                                      ₹ {childTotal.toLocaleString("en-IN")}
                                     </td>
                                   </tr>
                                 )}
 
+
                                 {/* Infant */}
-                                {infantFare && (
+                                {infantFare && infantCount > 0 && (
                                   <tr>
                                     <td className="asdfsdfsdf">
-                                      Infant (1 X ₹{" "}
-                                      {Number(infantFare.Basic_Amount).toLocaleString(
-                                        "en-IN",
-                                      )}
-                                      )
+                                      Infant ({infantCount} X ₹{" "}
+                                      {infantBaseFare.toLocaleString("en-IN")})
                                     </td>
 
-                                    <td style={{ borderBottom: 0 }}>
-                                      ₹{" "}
-                                      {Number(infantFare.Basic_Amount).toLocaleString(
-                                        "en-IN",
-                                      )}
+                                    <td>
+                                      ₹ {infantTotal.toLocaleString("en-IN")}
                                     </td>
                                   </tr>
                                 )}
@@ -6251,7 +6274,7 @@ export const FlightDetails = () => {
                                   </td>
 
                                   <td style={{ borderBottom: 0 }}>
-                                    ₹ {taxesAndSurcharges.toLocaleString("en-IN")}
+                                    ₹ {taxesAndSurchargesTotal.toLocaleString("en-IN")}
                                   </td>
                                 </tr>
 
